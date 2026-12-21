@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 
 /**
  * 內容保護：擋掉右鍵選單、複製／剪下、圖片拖曳與相關快捷鍵。
- * 文字選取本身由 globals.css 的 user-select 關閉。
+ * 目前未掛載（2026-12-21 依使用者要求拿掉）；要恢復時在 [locale]/layout.tsx 加回 <ContentProtection />，
+ * 並補回 globals.css 的 user-select: none。
  *
  * 這層只擋得住一般訪客順手的複製，擋不掉檢視原始碼、DevTools、
  * 關掉 JS 或爬蟲——那些是瀏覽器層級的能力，前端無法封鎖。

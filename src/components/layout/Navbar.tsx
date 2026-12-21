@@ -7,6 +7,9 @@ import { Menu, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 
+// 暫時隱藏語言切換；改成 true 即可恢復（功能與 i18n 路由皆保留）
+const SHOW_LANGUAGE_SWITCHER = false;
+
 const navLinks = [
   { label: 'Projects', href: '/work' },
   { label: 'Article', href: '/article' },
@@ -90,7 +93,7 @@ export default function Navbar() {
                   </Tag>
                 );
               })}
-              <LanguageSwitcher />
+              {SHOW_LANGUAGE_SWITCHER && <LanguageSwitcher />}
             </div>
 
             {/* Mobile Menu Button */}
@@ -149,7 +152,7 @@ export default function Navbar() {
                 transition={{ delay: navLinks.length * 0.1, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="mt-2"
               >
-                <LanguageSwitcher />
+                {SHOW_LANGUAGE_SWITCHER && <LanguageSwitcher />}
               </motion.div>
             </nav>
           </motion.div>

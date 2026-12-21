@@ -1,4 +1,4 @@
-import { fragmentShader, vertexShader, TRAIL_CAPACITY } from './shaders';
+import { fragmentShader, vertexShader, washFragmentShader, TRAIL_CAPACITY } from './shaders';
 
 type Brush = { x: number; y: number; fromX: number; fromY: number; age: number };
 
@@ -6,7 +6,8 @@ type Brush = { x: number; y: number; fromX: number; fromY: number; age: number }
 const TRAIL_HOLD = 0.2;
 const TRAIL_FADE = 1.6;
 const TRAIL_SAMPLE_INTERVAL = 1 / 30;
-const BRUSH_RESPONSE = 45;
+const BRUSH_RESPONSE = 32;
+const TIP_RESPONSE = 28;
 
 /** A small, self-contained WebGL renderer for the two portrait layers and glass. */
 export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => void) {
@@ -16,6 +17,13 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
   const textures: WebGLTexture[] = [];
   let program: WebGLProgram | null = null;
   let buffer: WebGLBuffer | null = null;
+  let washProgram: WebGLProgram | null = null;
+  let washTexture: WebGLTexture | null = null;
+  let washFramebuffer: WebGLFramebuffer | null = null;
+  let washWidth = 1;
+  let washHeight = 1;
+  let tip: { x: number; y: number } | null = null;
+  let pointerInside = false;
   let disposed = false;
   let loaded = false;
   let active = false;
@@ -42,23 +50,50 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
     shaders.forEach(shader => gl!.deleteShader(shader));
     if (buffer) gl!.deleteBuffer(buffer);
     if (program) gl!.deleteProgram(program);
+    if (washProgram) gl!.deleteProgram(washProgram);
+    if (washFramebuffer) gl!.deleteFramebuffer(washFramebuffer);
   }
 
   try {
-    program = gl.createProgram();
-    if (!program) throw new Error('Unable to create Hero program');
-    for (const [kind, source] of [[gl.VERTEX_SHADER, vertexShader], [gl.FRAGMENT_SHADER, fragmentShader]] as const) {
-      const shader = gl.createShader(kind);
-      if (!shader) throw new Error('Unable to create Hero shader');
-      shaders.push(shader);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || 'Hero shader compilation failed');
-      gl.attachShader(program, shader);
+    function compile(fragment: string) {
+      const result = gl!.createProgram();
+      if (!result) throw new Error('Unable to create Hero program');
+      try {
+        for (const [kind, source] of [[gl!.VERTEX_SHADER, vertexShader], [gl!.FRAGMENT_SHADER, fragment]] as const) {
+          const shader = gl!.createShader(kind);
+          if (!shader) throw new Error('Unable to create Hero shader');
+          shaders.push(shader);
+          gl!.shaderSource(shader, source);
+          gl!.compileShader(shader);
+          if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) throw new Error(gl!.getShaderInfoLog(shader) || 'Hero shader compilation failed');
+          gl!.attachShader(result, shader);
+        }
+        gl!.bindAttribLocation(result, 0, 'position');
+        gl!.linkProgram(result);
+        if (!gl!.getProgramParameter(result, gl!.LINK_STATUS)) throw new Error(gl!.getProgramInfoLog(result) || 'Hero linking failed');
+        return result;
+      } catch (error) {
+        gl!.deleteProgram(result);
+        throw error;
+      }
     }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'Hero linking failed');
+    program = compile(fragmentShader);
+    washProgram = compile(washFragmentShader);
+    washTexture = gl.createTexture();
+    washFramebuffer = gl.createFramebuffer();
+    if (!washTexture || !washFramebuffer) throw new Error('Unable to create wash buffer');
+    textures.push(washTexture);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, washTexture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, washFramebuffer);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, washTexture, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program, 'washMask'), 2);
     buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
@@ -72,9 +107,32 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
   }
 
   const uniform = Object.fromEntries(
-    ['portrait', 'helmet', 'resolution', 'imageRect', 'trail[0]', 'trailOrigin[0]', 'trailCount', 'time', 'ornamentA', 'ornamentB', 'rotationA', 'rotationB']
+    ['portrait', 'helmet', 'resolution', 'imageRect', 'ornamentA', 'ornamentB', 'rotationA', 'rotationB']
       .map(name => [name, gl.getUniformLocation(program!, name)])
   );
+
+  const washUniform = Object.fromEntries(
+    ['resolution', 'trail[0]', 'trailOrigin[0]', 'trailCount', 'time']
+      .map(name => [name, gl.getUniformLocation(washProgram!, name)])
+  );
+
+  function advanceTip(dt: number) {
+    if (!pointerInside || !tip || dt === 0) return;
+    const from = { ...tip };
+    const follow = 1 - Math.exp(-TIP_RESPONSE * dt);
+    tip.x += (target.x - tip.x) * follow;
+    tip.y += (target.y - tip.y) * follow;
+    if (lastPointer && Math.hypot((tip.x - from.x) * width, (tip.y - from.y) * height) < 0.05) return;
+    const newest = brushes[0];
+    if (lastPointer && newest && newest.age < TRAIL_SAMPLE_INTERVAL) {
+      newest.x = tip.x;
+      newest.y = tip.y;
+    } else {
+      brushes.unshift({ x: tip.x, y: tip.y, fromX: from.x, fromY: from.y, age: 0 });
+      if (brushes.length > TRAIL_CAPACITY) brushes.length = TRAIL_CAPACITY;
+    }
+    lastPointer = { ...tip };
+  }
 
   function render(dt: number) {
     if (!loaded || disposed || gl!.isContextLost()) return;
@@ -91,17 +149,18 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
     const ease = 1 - Math.exp(-dt * 8);
     pointer.x += (target.x-pointer.x)*ease;
     pointer.y += (target.y-pointer.y)*ease;
-    // Ease in once for the whole gesture. Starting another segment must never
-    // reset the wet brush's opacity (the previous per-segment attack pulsed).
-    brushStrength = brushes.length
-      ? brushStrength + (0.88 - brushStrength) * (1 - Math.exp(-dt * BRUSH_RESPONSE))
-      : 0;
     trailData.fill(0);
     trailOrigins.fill(0);
     for (let i=brushes.length-1;i>=0;i--) {
       brushes[i].age += dt;
       if (brushes[i].age >= TRAIL_HOLD + TRAIL_FADE) brushes.splice(i,1);
     }
+    advanceTip(dt);
+    // Ease in once for the whole gesture. Starting another segment must never
+    // reset the wet brush's opacity (the previous per-segment attack pulsed).
+    brushStrength = brushes.length
+      ? brushStrength + (0.88 - brushStrength) * (1 - Math.exp(-dt * BRUSH_RESPONSE))
+      : 0;
     brushes.forEach((brush,i) => {
       const progress = Math.max(0, Math.min(1, (brush.age - TRAIL_HOLD) / TRAIL_FADE));
       const fade = 1 - progress * progress * (3 - 2 * progress);
@@ -109,10 +168,22 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
       trailData.set([brush.x,brush.y,strength,brush.age], i*4);
       trailOrigins.set([brush.fromX,brush.fromY], i*2);
     });
-    gl!.uniform4fv(uniform['trail[0]'], trailData);
-    gl!.uniform2fv(uniform['trailOrigin[0]'], trailOrigins);
-    gl!.uniform1i(uniform.trailCount, brushes.length);
-    gl!.uniform1f(uniform.time, reducedMotion.matches ? 0 : elapsed);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, washFramebuffer);
+    gl!.viewport(0, 0, washWidth, washHeight);
+    // Unbind the target while drawing into it; no texture feedback loop.
+    gl!.activeTexture(gl!.TEXTURE2);
+    gl!.bindTexture(gl!.TEXTURE_2D, null);
+    gl!.useProgram(washProgram);
+    gl!.uniform2f(washUniform.resolution, width, height);
+    gl!.uniform4fv(washUniform['trail[0]'], trailData);
+    gl!.uniform2fv(washUniform['trailOrigin[0]'], trailOrigins);
+    gl!.uniform1i(washUniform.trailCount, brushes.length);
+    gl!.uniform1f(washUniform.time, reducedMotion.matches ? 0 : elapsed);
+    gl!.drawArrays(gl!.TRIANGLES, 0, 6);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+    gl!.viewport(0, 0, canvas.width, canvas.height);
+    gl!.bindTexture(gl!.TEXTURE_2D, washTexture);
+    gl!.useProgram(program);
     const px = (pointer.x-0.5)*0.3;
     const py = (pointer.y-0.5)*0.3;
     if (mobile) {
@@ -133,7 +204,8 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
   function tick(now: number) {
     frame = 0;
     if (disposed || !active || !inView || document.hidden || !loaded) return;
-    const dt = Math.min((now-previousTime)/1000,0.05);
+    // Use wall time so a delayed frame cannot stretch the fade or freeze the tip.
+    const dt = Math.max(0, (now-previousTime)/1000);
     previousTime = now;
     elapsed += dt;
     render(dt);
@@ -154,7 +226,13 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
     const dpi = Math.min(window.devicePixelRatio || 1,1.5);
     canvas.width = Math.round(width*dpi);
     canvas.height = Math.round(height*dpi);
-    gl!.viewport(0,0,canvas.width,canvas.height);
+    // Cap the soft mask at 640 px along its longest side, independent of DPR.
+    const maskScale = Math.min(0.5, 640 / Math.max(width, height));
+    washWidth = Math.max(1, Math.round(width * maskScale));
+    washHeight = Math.max(1, Math.round(height * maskScale));
+    gl!.activeTexture(gl!.TEXTURE2);
+    gl!.bindTexture(gl!.TEXTURE_2D, washTexture);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, washWidth, washHeight, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null);
     render(0);
     schedule();
   }
@@ -170,26 +248,14 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
     const y = (event.clientY-box.top)/height;
     target.x = Math.max(0,Math.min(1,x));
     target.y = Math.max(0,Math.min(1,y));
-    if(x<0 || x>1 || y<0 || y>1) {lastPointer=null;return;}
-    const distance = lastPointer ? Math.hypot((x-lastPointer.x)*width/height,y-lastPointer.y) : 1;
-    if(distance > 0.0001) {
-      const newest = brushes[0];
-      // The live endpoint follows every event; shorter segments preserve curves.
-      // Time-based sampling also prevents high-polling mice erasing the tail.
-      if (lastPointer && newest && newest.age < TRAIL_SAMPLE_INTERVAL - 0.0005) {
-        newest.x = x;
-        newest.y = y;
-      } else {
-        brushes.unshift({x,y,fromX:lastPointer?.x ?? x,fromY:lastPointer?.y ?? y,age:0});
-        if(brushes.length>TRAIL_CAPACITY) brushes.length=TRAIL_CAPACITY;
-      }
-    }
-    lastPointer={x,y};
+    if(x<0 || x>1 || y<0 || y>1) { pointerInside=false; tip=null; lastPointer=null; return; }
+    if (!pointerInside) tip = { x, y };
+    pointerInside = true;
   }
-  function leave() { lastPointer=null; target.x=0.5; target.y=0.5; }
+  function leave() { pointerInside=false; tip=null; lastPointer=null; target.x=0.5; target.y=0.5; }
   function invalidateBounds() { boundsDirty=true; }
-  function visibility() { brushes.length=0; lastPointer=null; schedule(); }
-  function motionChange() { brushes.length=0; lastPointer=null; render(0); schedule(); }
+  function visibility() { brushes.length=0; brushStrength=0; leave(); schedule(); }
+  function motionChange() { brushes.length=0; brushStrength=0; leave(); render(0); schedule(); }
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
   const intersectionObserver = new IntersectionObserver(([entry]) => {inView=entry.isIntersecting;schedule();});
@@ -229,7 +295,7 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, onReady: () => voi
   }).catch(error=>console.warn('Hero is using its static fallback.',error));
 
   return {
-    setActive(value: boolean) { active=value; if(!value) { brushes.length=0; lastPointer=null; } schedule(); },
+    setActive(value: boolean) { active=value; if(!value) { brushes.length=0; brushStrength=0; leave(); } schedule(); },
     destroy() {
       disposed=true;
       cancelAnimationFrame(frame);

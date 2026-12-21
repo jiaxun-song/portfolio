@@ -51,3 +51,6 @@ npm run lint
 Git repository 的範圍是本目錄 `portfolio/`。父資料夾中的 PRD、`Case Study MD/`、`Article/` 與原始 `assets/` 不在此 repository 內；只 clone 此 repo 不會取得那些參考資料。詳細索引、現況優先順序與已知檢查結果見 [HANDOFF.md](HANDOFF.md)。
 
 2026-10-26 檢查：正式建置與 TypeScript 通過；ESLint 尚有 4 個錯誤、7 個警告。瀏覽器逐頁視覺與互動驗收尚未完成。
+
+
+2026-12-21 Hero 更新：水彩筆觸改為逐畫面平滑跟隨與獨立低解析度遮罩。TypeScript、Hero 局部 ESLint 與本機瀏覽器互動檢查已完成；細節見 [Hero README](src/components/hero/README.md)。已隨 2026-12-21 的 main 推送部署。

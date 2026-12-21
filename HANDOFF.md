@@ -18,7 +18,7 @@
 | Hero 素材 | `public/images/hero/jade.png`、`helmet.png` 為本機素材；renderer、shaders、CSS 與說明一併納入 Git |
 | 自訂游標 | 使用 CSS `translate` 移動，保留 `transform` 的縮放過渡 |
 | 作品列表 | `src/data/projects.ts` 的 `visibleProjects` 為目前作品列表來源；不是舊 PRD 所說的全部 10 個都顯示 |
-| 首頁精選 | `src/components/sections/CaseStudyGrid.tsx` 另有 4 個精選：Prediction Market、Exora、Booking App、Rolling X |
+| 首頁精選 | `src/components/sections/CaseStudyGrid.tsx` 另有 5 個精選：Diner App（美食底家）、Prediction Market、Exora、Booking App、Rolling X |
 | 履歷 | 既有 Git 歷史已移除履歷連結；不依舊 About 指南的 Resume TODO 重新加入 |
 | 設計規範 | 實際 tokens 以 `src/app/globals.css` 為準；父資料夾的 `design-system.md` 為規範與索引，早期 PRD 的範例值不能覆蓋目前樣式 |
 
@@ -28,9 +28,13 @@ Hero 的互動、降級與效能策略詳見 [Hero README](src/components/hero/R
 
 | 狀態 | 專案 ID |
 | --- | --- |
-| 作品列表顯示 | `prediction-market`、`exora`、`rolling-x`、`booking-app`、`ai-learning`、`play-to-earn` |
+| 作品列表顯示 | `diner-app`（2026-12-21 新增，排第一）、`prediction-market`、`exora`、`rolling-x`、`booking-app`、`ai-learning`、`play-to-earn` |
 | 作品列表隱藏 | `cex-web`、`web3vid`、`dating-pwa`、`ecommerce-mlm` |
 | AI Building 卡片鎖定 | `inspiration-library`，連到 Goodstuff；`GOODSTUFF_UNLOCK` 維持無限期鎖定 |
+
+`diner-app`（美食抵家）的內頁圖片已補上（模擬器執行 App 的畫面＋示範資料，Before 以當時版本程式重現），影片使用 YouTube `TyDoowibU_E`；原 04 章「金幣體驗 Before／After」已移除，文案與圖備份在 `../Case Study 迭代/2026-12-21-Diner-App-移除章節-金幣體驗BeforeAfter/`。英文內文沿用中文回退（只有作品卡片標題與描述有英文）。
+
+2026-12-21：「美食抵家」作品列表封面改用 `public/images/projects/diner-app-cover-v6.png`，以原 GameFi 雙手機岩石構圖搭配使用者提供的 Explore／Card 截圖，並依使用者要求調整為接近純黑的炭黑漸層背景，減少環境褐色感，螢幕較 v5 稍微提亮、保留介面原色系。透過內建 image_gen 編輯；AI 編輯不保證逐像素保真。原封面與 v2–v5 保留。已確認 `/zh-TW/work` 和 v6 圖片 HTTP 200，頁面 HTML 引用新圖片；尚未完成瀏覽器視覺驗收。編輯提示詞保存在 `public/images/projects/diner-app/cover-edit-prompt.txt` 、`cover-warm-edit-prompt.txt` 、`cover-dark-edit-prompt.txt` 、`cover-soft-screen-prompt.txt` 與 `cover-black-edit-prompt.txt`。
 
 此處的隱藏／鎖定描述列表入口行為。部分案例路由仍存在，並非伺服器端存取限制；維持現有行為即可。
 
@@ -84,3 +88,10 @@ Hero 的互動、降級與效能策略詳見 [Hero README](src/components/hero/R
 - 交接整理保存本機 Hero／游標修改、Hero 圖片、依賴移除與文件；`node_modules/`、`.next/`、環境檔與建置快取繼續依 `.gitignore` 排除。
 - 檢查時大量檔案顯示修改，原因是原本 `100644` 的檔案被加上可執行位元；整理時依 Git 索引還原這些權限，保留檔案內容。
 - 本次範圍為本機提交；遠端同步與部署狀態未驗證。
+
+
+### 2026-12-21 Hero 水彩筆觸調整
+
+筆尖改為逐畫面平滑跟隨；縮小初始筆觸、增加向外暈開幅度。水彩遮罩改用最長邊 640px 的獨立 framebuffer，再與清晰原圖合成，降低每個畫面重算筆跡的像素量。淡出使用實際經過時間，避免慢畫面拉長殘影。詳見 Hero README。
+
+TypeScript 與 Hero renderer/shaders 局部 ESLint 通過；本機 Chromium 已檢查曲線移動、離開淡出與 reduced-motion，WebGL error 為 0。未量測實機 FPS、已隨 2026-12-21 的 main 推送部署；既有 GSAP `force3d` 警告仍存在。

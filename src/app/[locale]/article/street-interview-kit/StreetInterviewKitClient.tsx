@@ -53,9 +53,7 @@ export default function StreetInterviewKitClient() {
         </div>
       </motion.div>
 
-      {/* `copyable` opt-in temporarily re-enables text selection/copy for this article
-          (overrides the shared .fable5 user-select:none — see fable5.css) */}
-      <div className="fable5 copyable" ref={ref} dangerouslySetInnerHTML={{ __html: articleHtml }} />
+      <div className="fable5" ref={ref} dangerouslySetInnerHTML={{ __html: articleHtml }} />
     </>
   );
 }

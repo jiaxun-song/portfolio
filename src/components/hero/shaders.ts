@@ -17,10 +17,7 @@ uniform sampler2D portrait;
 uniform sampler2D helmet;
 uniform vec2 resolution;
 uniform vec4 imageRect;
-uniform vec4 trail[${TRAIL_CAPACITY}];
-uniform vec2 trailOrigin[${TRAIL_CAPACITY}];
-uniform int trailCount;
-uniform float time;
+uniform sampler2D washMask;
 uniform vec3 ornamentA;
 uniform vec3 ornamentB;
 uniform vec3 rotationA;
@@ -32,54 +29,10 @@ vec4 imageAt(sampler2D source, vec2 p) {
   vec4 color = texture(source, q);
   return vec4(color.rgb * color.a, color.a);
 }
-float pigmentHash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-float pigmentNoise(vec2 p) {
-  vec2 cell = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(pigmentHash(cell), pigmentHash(cell + vec2(1,0)), f.x),
-             mix(pigmentHash(cell + vec2(0,1)), pigmentHash(cell + vec2(1,1)), f.x), f.y);
-}
 vec4 scene(vec2 p) {
   vec4 base = imageAt(portrait, p);
-  if (trailCount == 0) return base;
-  float reveal = 0.0;
-  vec2 aspect = vec2(resolution.x / resolution.y, 1.0);
-  vec2 paper = p * aspect;
-  // Slowly drifting washes and fixed fine grain give the mask a wet, uneven edge.
-  // Evaluate these once per fragment, not once per stroke.
-  vec2 flow = vec2(
-    pigmentNoise(paper * 19.0 + vec2(time * 0.22, -time * 0.13)),
-    pigmentNoise(paper * 19.0 + vec2(7.3 - time * 0.16, 2.8 + time * 0.19))
-  ) - 0.5;
-  float fibres = pigmentNoise(paper * 83.0);
-  float grain = pigmentNoise(paper * 230.0);
-  vec2 wetPaper = paper + flow * 0.045;
-  for (int i = 0; i < ${TRAIL_CAPACITY}; i++) {
-    if (i >= trailCount) break;
-    if (trail[i].z <= 0.0) continue;
-    vec2 start = trailOrigin[i] * aspect;
-    vec2 segment = trail[i].xy * aspect - start;
-    float spread = 1.0 - exp(-trail[i].w * 3.0);
-    vec2 direction = segment / max(length(segment), 0.0001);
-    start += direction * spread * 0.009;
-    float along = clamp(dot(wetPaper - start, segment) / max(dot(segment, segment), 0.000001), 0.0, 1.0);
-    vec2 nearest = (start + segment * along) / aspect;
-    float distance = max(0.0, length(wetPaper - nearest * aspect) + (fibres - 0.5) * 0.012);
-    float radius = 0.14 + spread * 0.018;
-    float wash = exp(-distance * distance / (radius * radius));
-    // A slightly denser wet rim and translucent grain, without a hard outline.
-    float wetRim = exp(-pow((distance / radius - 0.9) * 4.0, 2.0));
-    float brush = (wash + wetRim * 0.075) * trail[i].z * mix(0.94, 1.0, grain);
-    reveal = max(reveal, brush);
-  }
-  // The watercolor only changes opacity; the helmet artwork stays undistorted.
   vec4 visor = imageAt(helmet, p);
-  visor *= smoothstep(0.0, 1.0, reveal * 1.35);
+  visor *= texture(washMask, uv).r;
   return visor + base * (1.0 - visor.a);
 }
 mat3 rotation(vec3 a) {
@@ -170,3 +123,62 @@ void main() {
   color = ornament(p,ornamentB,rotationB,1,color);
   outputColor = color;
 }`;
+
+// The soft wash needs far fewer pixels than the crisp portrait and glass.
+export const washFragmentShader = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 outputColor;
+uniform vec2 resolution;
+uniform vec4 trail[${TRAIL_CAPACITY}];
+uniform vec2 trailOrigin[${TRAIL_CAPACITY}];
+uniform int trailCount;
+uniform float time;
+float pigmentHash(vec2 p) {
+  vec3 q = fract(vec3(p.xyx) * 0.1031);
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
+}
+float pigmentNoise(vec2 p) {
+  vec2 cell = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pigmentHash(cell), pigmentHash(cell + vec2(1,0)), f.x),
+             mix(pigmentHash(cell + vec2(0,1)), pigmentHash(cell + vec2(1,1)), f.x), f.y);
+}
+void main() {
+  if (trailCount == 0) { outputColor = vec4(0.0); return; }
+  vec2 p = vec2(uv.x, 1.0 - uv.y);
+  float reveal = 0.0;
+  vec2 aspect = vec2(resolution.x / resolution.y, 1.0);
+  vec2 paper = p * aspect;
+  // Slowly drifting washes and fixed fine grain give the mask a wet, uneven edge.
+  // Evaluate these once per fragment, not once per stroke.
+  vec2 flow = vec2(
+    pigmentNoise(paper * 19.0 + vec2(time * 0.22, -time * 0.13)),
+    pigmentNoise(paper * 19.0 + vec2(7.3 - time * 0.16, 2.8 + time * 0.19))
+  ) - 0.5;
+  float fibres = pigmentNoise(paper * 83.0);
+  float grain = pigmentNoise(paper * 230.0);
+  vec2 wetPaper = paper + flow * 0.065;
+  for (int i = 0; i < ${TRAIL_CAPACITY}; i++) {
+    if (i >= trailCount) break;
+    if (trail[i].z <= 0.0) continue;
+    vec2 start = trailOrigin[i] * aspect;
+    vec2 segment = trail[i].xy * aspect - start;
+    float spread = 1.0 - exp(-trail[i].w * 3.0);
+    vec2 direction = segment / max(length(segment), 0.0001);
+    start += direction * spread * 0.009;
+    float along = clamp(dot(wetPaper - start, segment) / max(dot(segment, segment), 0.000001), 0.0, 1.0);
+    vec2 nearest = (start + segment * along) / aspect;
+    float distance = max(0.0, length(wetPaper - nearest * aspect) + (fibres - 0.5) * 0.012);
+    float radius = 0.095 + spread * 0.038;
+    float wash = exp(-distance * distance / (radius * radius));
+    // A slightly denser wet rim and translucent grain, without a hard outline.
+    float wetRim = exp(-pow((distance / radius - 0.9) * 4.0, 2.0));
+    float brush = (wash + wetRim * 0.075) * trail[i].z * mix(0.94, 1.0, grain);
+    reveal = max(reveal, brush);
+  }
+  outputColor = vec4(vec3(smoothstep(0.0, 1.0, reveal * 1.25)), 1.0);
+}
+`;

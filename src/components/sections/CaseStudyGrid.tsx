@@ -6,6 +6,7 @@ import Image from 'next/image';
 import GlowButton from '@/components/ui/GlowButton';
 
 const projects = [
+  { id: 'diner-app', tags: ['APP', 'Gamification', 'UGC Growth', 'AI Workflow'], link: '/work/diner-app' as const, image: '/images/projects/diner-app-cover-v5.png' },
   { id: 'prediction-market', tags: ['Fintech', 'AI Workflow', 'Design System'], link: '/work/prediction-market' as const, image: '/images/projects/prediction-market-cover.jpg' },
   { id: 'exora',      tags: ['Fintech', 'Trading UX', 'Design System'], link: '/work/exora' as const, image: '/images/projects/exora-cover.jpg' },
   { id: 'booking-app', tags: ['APP', 'Web', 'Dashboard', 'Brand Design'], link: '/work/booking-app' as const, image: '/images/projects/Buddy Cover.jpg' },

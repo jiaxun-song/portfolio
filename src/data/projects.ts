@@ -24,6 +24,12 @@ export const GOODSTUFF_UNLOCK = INDEFINITE_LOCK;
 
 export const allProjects: Project[] = [
   {
+    id: 'diner-app',
+    tags: ['APP', 'Gamification', 'UGC Growth', 'AI Workflow'],
+    image: '/images/projects/diner-app-cover-v6.png',
+    link: '/work/diner-app',
+  },
+  {
     id: 'prediction-market',
     tags: ['Fintech', 'AI Workflow', 'Design System'],
     image: '/images/projects/prediction-market-cover.jpg',

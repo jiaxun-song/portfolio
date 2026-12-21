@@ -38,6 +38,10 @@
   "caseStudy": {
     "moreProjects": "More Projects",
     "projects": {
+      "diner-app": {
+        "title": "Gamified Rewards That Grew UGC by 797%",
+        "description": "Led the design and build of a coin-based reward system linking food posts to in-store rewards — monthly posts grew from 112 to 1,005, powering a 222-store holiday campaign."
+      },
       "exora": {
         "title": "An AI-Assisted, Scalable Multi-Tenant Design System Showcase Platform",
         "description": "Built a component management foundation for a multi-design-system product architecture, and redesigned the trading order flow — bringing CEX-level fluidity to DEX."
@@ -1727,6 +1731,13 @@
         "prev": "Previous project",
         "next": "Next project"
       }
+    },
+    "dinerApp": {
+      "backToProjects": "Back to Projects",
+      "projectNav": {
+        "prev": "Previous Project",
+        "next": "Next Project"
+      }
     }
   },
   "workingWithAI": {
@@ -1806,6 +1817,10 @@
     "pageTitle": "Projects",
     "moreDesignWork": "More Web & Graphic Designs",
     "cards": {
+      "diner-app": {
+        "title": "Gamified Rewards That Grew UGC by 797%",
+        "description": "Led the design and build of a coin-based reward system linking food posts to in-store rewards — monthly posts grew from 112 to 1,005, powering a 222-store holiday campaign."
+      },
       "exora": {
         "title": "Exora — White-Label Perpetual DEX",
         "description": "A derivatives trading platform integrating Hyperliquid liquidity, redesigning order placement and mobile experience — bringing CEX-level fluidity to DEX."
