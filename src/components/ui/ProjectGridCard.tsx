@@ -47,7 +47,7 @@ export default function ProjectGridCard({ project, index }: ProjectGridCardProps
 
       {/* Content */}
       <div className="px-6 pt-5 pb-6 flex flex-col flex-1">
-        <h3 className="font-[var(--font-display)] text-[20px] md:text-[18px] lg:text-[20px] font-semibold text-text-primary mb-2 leading-[1.4]">
+        <h3 className="font-[var(--font-display)] text-[20px] md:text-[18px] lg:text-[20px] font-semibold text-text-primary mb-2 leading-[1.4] whitespace-pre-line">
           {t(`cards.${project.id}.title`)}
         </h3>
         <p className="text-[14px] text-text-secondary leading-relaxed mb-4 whitespace-pre-line flex-1">
