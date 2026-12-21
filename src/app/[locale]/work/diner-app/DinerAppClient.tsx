@@ -739,7 +739,7 @@ export default function DinerAppClient() {
               className="grid grid-cols-1 gap-2 border-b border-white/[0.12] py-7 last:border-b-0 md:grid-cols-[minmax(0,0.36fr)_minmax(0,0.64fr)] md:gap-6"
             >
               <dt className={`text-[17px] font-semibold md:text-[18px] ${o.chosen ? 'text-accent' : 'text-text-primary'}`}>{o.name}</dt>
-              <dd className="text-[16px] leading-[1.7] text-text-secondary md:text-[17px]">{o.body}</dd>
+              <dd className={`text-[16px] leading-[1.7] md:text-[17px] ${o.chosen ? 'text-accent' : 'text-text-secondary'}`}>{o.body}</dd>
             </div>
           ))}
         </dl>
@@ -772,7 +772,6 @@ export default function DinerAppClient() {
             <PhoneShot key={img.id} src={['coin-daily', 'coin-ledger'][i]} id={img.id} title={img.title} sub={img.sub} />
           ))}
         </div>
-        <p className="mt-6 text-[13px] leading-[1.7] text-text-muted">{t('common.shotNote')}</p>
       </ScrollReveal>
       <Gap />
 
@@ -1027,23 +1026,57 @@ export default function DinerAppClient() {
       {/* 11 — REFLECTION */}
       <SectionHeader label={t('reflection.label')} heading={t('reflection.heading')} />
       <ScrollReveal className={WRAP}>
-        <div className="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12">
-          <div>
-            <p className="text-[17px] md:text-[18px] leading-[1.7] text-text-secondary mb-6">{t('reflection.body1')}</p>
-            <p className="text-[17px] md:text-[18px] leading-[1.7] text-accent">{t('reflection.body2')}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_72px_1.7fr]">
+          <div className="flex flex-col justify-between gap-10 rounded-2xl border border-white/[0.08] p-6 md:p-8">
+            <span className="font-[var(--font-mono)] text-[13px] text-text-muted">{t('reflection.then.time')}</span>
+            <div>
+              <p className="mb-2 text-[15px] text-text-muted">{t('reflection.then.lead')}</p>
+              <p className="font-[var(--font-display)] text-xl font-semibold leading-snug text-text-secondary md:text-2xl">
+                {t('reflection.then.text')}
+              </p>
+            </div>
           </div>
-          <div className="glass-medium rounded-2xl p-6 md:p-8">
-            <h3 className="font-[var(--font-display)] text-lg font-semibold text-text-primary mb-4">{t('reflection.nextTitle')}</h3>
-            <ul className="space-y-3">
-              {(t.raw('reflection.next') as string[]).map((n, i) => (
-                <li key={n} className="flex gap-3 text-[15px] leading-[1.7] text-text-secondary">
-                  <span className="font-[var(--font-mono)] text-accent/60">{String(i + 1).padStart(2, '0')}</span>
-                  <span>{n}</span>
+          <div className="flex h-14 items-center justify-center text-[24px] text-accent lg:h-auto" aria-hidden>
+            <i className="ri-arrow-down-line lg:hidden" />
+            <i className="ri-arrow-right-line hidden lg:block" />
+          </div>
+          <div className="rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.12] to-accent/[0.02] p-6 md:p-8">
+            <span className="mb-10 block font-[var(--font-mono)] text-[13px] text-accent">{t('reflection.now.time')}</span>
+            <p className="mb-2 text-[15px] text-text-secondary">{t('reflection.now.lead')}</p>
+            <p className="mb-8 text-balance font-[var(--font-display)] text-xl font-semibold leading-snug text-text-primary md:text-[28px]">
+              {t('reflection.now.text')}
+            </p>
+            <ul className="grid gap-3 border-t border-accent/20 pt-6 sm:grid-cols-3 sm:gap-5">
+              {(t.raw('reflection.now.proofs') as string[]).map((p) => (
+                <li key={p} className="flex gap-2 text-[14px] leading-[1.6] text-text-secondary">
+                  <i className="ri-check-line mt-px text-accent" aria-hidden />
+                  {p}
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      </ScrollReveal>
+      <ScrollReveal className={`${WRAP} py-20 text-center md:py-28`}>
+        <p className="mb-5 text-[15px] text-text-muted">{t('reflection.lessonLead')}</p>
+        <p className="font-[var(--font-display)] text-[30px] font-semibold leading-[1.35] md:text-[52px]">
+          {(t.raw('reflection.lesson') as string[]).map((line, i) => (
+            <span key={line} className={`block ${i === 0 ? 'text-text-muted' : 'text-accent'}`}>
+              {line}
+            </span>
+          ))}
+        </p>
+      </ScrollReveal>
+      <ScrollReveal className={WRAP}>
+        <h3 className="mb-6 font-[var(--font-display)] text-xl font-semibold text-text-primary md:text-2xl">{t('reflection.nextTitle')}</h3>
+        <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+          {(t.raw('reflection.next') as string[]).map((n, i) => (
+            <li key={n} className="border-t border-white/[0.15] py-6">
+              <span className="mb-3 block font-[var(--font-mono)] text-[13px] text-accent">{String(i + 1).padStart(2, '0')}</span>
+              <p className="text-pretty text-[15px] leading-[1.7] text-text-secondary">{n}</p>
+            </li>
+          ))}
+        </ol>
       </ScrollReveal>
       <Gap />
 
