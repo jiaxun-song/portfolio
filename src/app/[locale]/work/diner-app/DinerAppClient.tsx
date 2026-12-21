@@ -12,6 +12,7 @@ import { useProjectNav } from '@/hooks/useProjectNav';
 
 const IMG = '/images/projects/diner-app';
 const CURRENT_ID = 'diner-app';
+const XMAS_3D_URL = 'https://msdj.com.tw/areas/zhongyuan/xmas/3d';
 const WRAP = 'mx-auto max-w-[var(--cs-wide-max-width)] px-6 md:px-12';
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -352,6 +353,147 @@ function FlowAfter({ nodes, core, coreSub, aria }: { nodes: string[]; core: stri
   );
 }
 
+/* ───────── Core loop diagrams (Section 03) ───────── */
+
+const JOURNEY_ICONS = ['ri-quill-pen-line', 'ri-copper-coin-line', 'ri-gift-line', 'ri-restaurant-line'];
+const PARTY_ICONS = ['ri-user-smile-line', 'ri-store-2-line', 'ri-smartphone-line'];
+const DIAGRAM_PANEL = 'glass-medium rounded-2xl border border-white/[0.08] p-6 md:p-10';
+const DIAGRAM_TITLE = 'mb-8 font-[var(--font-display)] text-lg md:text-xl font-semibold text-text-primary lg:mb-12';
+const LINE = 'border-accent/50';
+
+/** 圖一：用戶的四步循環。桌機橫向＋底部回程線，窄螢幕改為直向。 */
+function JourneyDiagram({ title, steps, links, back }: { title: string; steps: Step[]; links: string[]; back: string }) {
+  return (
+    <figure className={DIAGRAM_PANEL}>
+      <figcaption className={DIAGRAM_TITLE}>{title}</figcaption>
+      <ol className="lg:grid lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="relative flex gap-5 pb-14 last:pb-8 lg:block lg:px-4 lg:pb-0 lg:text-center lg:last:pb-0">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/40 bg-[#0f1f1d] lg:mx-auto lg:h-24 lg:w-24">
+              <i className={`${JOURNEY_ICONS[i]} text-[26px] text-accent lg:text-[40px]`} aria-hidden />
+            </div>
+            <div className="lg:mt-5">
+              <h3 className="mb-1 font-[var(--font-display)] text-lg font-semibold text-text-primary lg:mb-2">
+                <span className="mr-2 font-[var(--font-mono)] text-accent">{i + 1}</span>
+                {s.title}
+              </h3>
+              <p className="text-balance text-[14px] leading-[1.7] text-text-secondary">
+                {s.body.split(/(?<=，)/).map((clause) => (
+                  <span key={clause} className="inline-block">{clause}</span>
+                ))}
+              </p>
+            </div>
+            {links[i] && (
+              <>
+                <div className="absolute left-[calc(50%+60px)] top-12 hidden w-[calc(100%-120px)] lg:block">
+                  <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] text-accent">{links[i]}</span>
+                  <div className={`border-t-[1.5px] ${LINE}`} />
+                  <i className="ri-arrow-right-s-fill absolute -right-2.5 top-1/2 -translate-y-1/2 text-[20px] leading-none text-accent" aria-hidden />
+                </div>
+                <div className="absolute bottom-2 left-7 top-16 lg:hidden">
+                  <div className={`h-full border-l-[1.5px] ${LINE}`} />
+                  <i className="ri-arrow-down-s-fill absolute -bottom-2.5 left-0 -translate-x-[calc(50%-1px)] text-[20px] leading-none text-accent" aria-hidden />
+                  <span className="absolute bottom-1 left-12 whitespace-nowrap text-[13px] text-accent">{links[i]}</span>
+                </div>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div className={`relative mx-[12.5%] mt-6 hidden h-16 rounded-b-2xl border-x-[1.5px] border-b-[1.5px] border-dashed ${LINE} lg:block`}>
+        <i className="ri-arrow-up-s-fill absolute -left-[11px] -top-3 text-[20px] leading-none text-accent" aria-hidden />
+        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 whitespace-nowrap rounded-full border border-accent/40 bg-[#0f1f1d] px-5 py-2 text-[14px] text-accent">
+          {back}
+        </span>
+      </div>
+      <BackChip label={back} />
+    </figure>
+  );
+}
+
+function BackChip({ label }: { label: string }) {
+  return (
+    <p className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-accent/50 px-4 py-3 text-[14px] text-accent lg:hidden">
+      <i className="ri-corner-left-up-line" aria-hidden />
+      {label}
+    </p>
+  );
+}
+
+function PartyNode({ card, icon }: { card: Card; icon: string }) {
+  const [name, gain] = (card.tag ?? '').split(' · ');
+  return (
+    <div className="h-full rounded-2xl border border-accent/30 bg-[#0f1f1d] p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10">
+          <i className={`${icon} text-[22px] text-accent`} aria-hidden />
+        </span>
+        <span className="font-[var(--font-display)] text-xl font-semibold text-text-primary">{name}</span>
+        <span className="ml-auto rounded-full bg-accent/10 px-3 py-1 text-[12px] text-accent">{gain}</span>
+      </div>
+      <h3 className="mb-1 text-[16px] font-semibold text-text-primary">{card.title}</h3>
+      <p className="text-[14px] leading-[1.7] text-text-secondary">{card.body}</p>
+    </div>
+  );
+}
+
+function LinkLabel({ link, className = '' }: { link: Card; className?: string }) {
+  return (
+    <div className={className}>
+      <span className="block text-[15px] font-semibold text-accent">{link.title}</span>
+      <span className="block text-[13px] leading-[1.6] text-text-muted">{link.body}</span>
+    </div>
+  );
+}
+
+/** 圖二：用戶 → 店家 → 平台 → 用戶 的價值交換。cards 與 links 都依這個順序。 */
+function ExchangeDiagram({ title, cards, links, back }: { title: string; cards: Card[]; links: Card[]; back: string }) {
+  const [user, store, platform] = cards;
+  return (
+    <figure className={DIAGRAM_PANEL}>
+      <figcaption className={DIAGRAM_TITLE}>{title}</figcaption>
+      <div className="hidden grid-cols-[1fr_1.05fr_1fr] lg:grid">
+        <div className="relative">
+          <div className={`absolute -bottom-9 left-1/2 right-4 top-1/2 rounded-tl-2xl border-l-[1.5px] border-t-[1.5px] ${LINE}`}>
+            <i className="ri-arrow-right-s-fill absolute -right-2.5 -top-[11px] text-[20px] leading-none text-accent" aria-hidden />
+          </div>
+          <LinkLabel link={links[2]} className="absolute bottom-[calc(50%+12px)] right-6 text-right" />
+        </div>
+        <PartyNode card={user} icon={PARTY_ICONS[0]} />
+        <div className="relative">
+          <div className={`absolute -bottom-9 left-3 right-1/2 top-1/2 rounded-tr-2xl border-r-[1.5px] border-t-[1.5px] ${LINE}`}>
+            <i className="ri-arrow-down-s-fill absolute -bottom-2.5 -right-[11px] text-[20px] leading-none text-accent" aria-hidden />
+          </div>
+          <LinkLabel link={links[0]} className="absolute bottom-[calc(50%+12px)] left-6" />
+        </div>
+        <div className="col-span-3 h-12" />
+        <PartyNode card={platform} icon={PARTY_ICONS[2]} />
+        <div className="relative">
+          <div className={`absolute left-4 right-3 top-1/2 border-t-[1.5px] ${LINE}`}>
+            <i className="ri-arrow-left-s-fill absolute -left-2.5 -top-[11px] text-[20px] leading-none text-accent" aria-hidden />
+          </div>
+          <LinkLabel link={links[1]} className="absolute inset-x-0 bottom-[calc(50%+12px)] text-center" />
+        </div>
+        <PartyNode card={store} icon={PARTY_ICONS[1]} />
+      </div>
+      <div className="lg:hidden">
+        {cards.map((c, i) => (
+          <div key={c.title}>
+            <PartyNode card={c} icon={PARTY_ICONS[i]} />
+            <div className="relative flex min-h-20 items-center py-4 pl-14">
+              <div className={`absolute bottom-3 left-7 top-2 border-l-[1.5px] ${LINE}`}>
+                <i className="ri-arrow-down-s-fill absolute -bottom-2.5 left-0 -translate-x-[calc(50%+1px)] text-[20px] leading-none text-accent" aria-hidden />
+              </div>
+              <LinkLabel link={links[i]} />
+            </div>
+          </div>
+        ))}
+        <BackChip label={back} />
+      </div>
+    </figure>
+  );
+}
+
 /* ───────── Page ───────── */
 
 export default function DinerAppClient() {
@@ -486,6 +628,17 @@ export default function DinerAppClient() {
       {/* Video */}
       <div className={`${WRAP} mb-10`}>
         <VideoEmbed videoId="TyDoowibU_E" caption={t('video.caption')} width="wide" padded={false} />
+        <p className="mt-1 text-center text-[14px] leading-[1.7] text-text-muted">
+          {t('video.linkLabel')}：
+          <a
+            href={XMAS_3D_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-accent underline underline-offset-4 transition-colors duration-300 hover:text-accent-light"
+          >
+            {XMAS_3D_URL}
+          </a>
+        </p>
       </div>
 
       {/* Project Summary */}
@@ -595,10 +748,20 @@ export default function DinerAppClient() {
       {/* 03 — CORE LOOP */}
       <SectionHeader label={t('loop.label')} heading={t('loop.heading')} body={t('loop.body')} />
       <ScrollReveal className={`${WRAP} mb-6`}>
-        <StepList steps={t.raw('loop.steps') as Step[]} />
+        <JourneyDiagram
+          title={t('loop.journey.title')}
+          steps={t.raw('loop.steps') as Step[]}
+          links={t.raw('loop.journey.links') as string[]}
+          back={t('loop.journey.back')}
+        />
       </ScrollReveal>
       <ScrollReveal className={WRAP}>
-        <TagCards cards={t.raw('loop.cards') as Card[]} />
+        <ExchangeDiagram
+          title={t('loop.exchange.title')}
+          cards={t.raw('loop.cards') as Card[]}
+          links={t.raw('loop.exchange.links') as Card[]}
+          back={t('loop.exchange.back')}
+        />
       </ScrollReveal>
       <Gap />
 
