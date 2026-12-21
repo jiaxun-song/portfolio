@@ -725,6 +725,9 @@ export default function DinerAppClient() {
           ))}
         </dl>
       </ScrollReveal>
+      <div className={`${WRAP} mt-10`}>
+        <VideoEmbed videoId="TaUhyfZtFpA" caption={t('choice.videoCaption')} width="phone" aspectRatio="392/854" padded={false} />
+      </div>
       <Gap />
 
       {/* 02 — COIN SYSTEM */}

@@ -5,7 +5,9 @@ import { motion } from 'framer-motion';
 interface VideoEmbedProps {
   videoId: string;
   caption?: string;
-  width?: 'content' | 'wide' | 'bleed';
+  /** phone：直式手機錄影，搭配 aspectRatio 使用 */
+  width?: 'content' | 'wide' | 'bleed' | 'phone';
+  aspectRatio?: string;
   padded?: boolean;
   /** 圖說顏色，預設為次要灰；需要強調時可傳 accent */
   captionTone?: 'muted' | 'accent';
@@ -15,12 +17,14 @@ const maxWidths = {
   content: 'max-w-[800px]',
   wide: 'max-w-[1200px]',
   bleed: 'max-w-[1440px]',
+  phone: 'max-w-[320px]',
 };
 
 export default function VideoEmbed({
   videoId,
   caption,
   width = 'wide',
+  aspectRatio = '16/9',
   padded = true,
   captionTone = 'muted',
 }: VideoEmbedProps) {
@@ -34,7 +38,7 @@ export default function VideoEmbed({
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="relative w-full rounded-2xl overflow-hidden border border-border bg-bg-secondary" style={{ aspectRatio: '16/9' }}>
+      <div className="relative w-full rounded-2xl overflow-hidden border border-border bg-bg-secondary" style={{ aspectRatio }}>
         <iframe
           src={src}
           width="100%"
