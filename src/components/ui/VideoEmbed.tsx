@@ -53,7 +53,7 @@ export default function VideoEmbed({
       </div>
       {caption && (
         <p
-          className={`text-[14px] text-center mt-3 ${
+          className={`text-[14px] text-center text-balance mt-3 ${
             captionTone === 'accent' ? 'text-accent font-medium' : 'text-text-muted'
           }`}
         >

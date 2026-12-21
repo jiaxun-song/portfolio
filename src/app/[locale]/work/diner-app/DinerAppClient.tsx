@@ -726,7 +726,28 @@ export default function DinerAppClient() {
         </dl>
       </ScrollReveal>
       <div className={`${WRAP} mt-10`}>
-        <VideoEmbed videoId="TaUhyfZtFpA" caption={t('choice.videoCaption')} width="phone" aspectRatio="392/854" padded={false} />
+        <div className="mx-auto grid max-w-[1040px] grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-10">
+          <div className="col-span-2 md:col-span-1">
+            <VideoEmbed videoId="TaUhyfZtFpA" caption={t('choice.videoCaption')} width="phone" aspectRatio="392/854" padded={false} />
+          </div>
+          {(t.raw('choice.shots') as string[]).map((caption, i) => (
+            <ScrollReveal key={caption} delay={0.1 * (i + 1)}>
+              <figure className="mx-auto w-full max-w-[320px]">
+                <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary" style={{ aspectRatio: '392/854' }}>
+                  <Image
+                    src={`${IMG}/${['gacha-prizes', 'gacha-coupons'][i]}.webp`}
+                    alt={caption}
+                    width={900}
+                    height={1957}
+                    className="h-full w-full object-cover object-top"
+                    sizes="(min-width: 768px) 320px, 45vw"
+                  />
+                </div>
+                <figcaption className="mt-3 text-balance text-center text-[14px] text-text-muted">{caption}</figcaption>
+              </figure>
+            </ScrollReveal>
+          ))}
+        </div>
       </div>
       <Gap />
 
@@ -875,29 +896,7 @@ export default function DinerAppClient() {
       </ScrollReveal>
       <Gap />
 
-      {/* 06 — HONEST READ */}
-      <SectionHeader label={t('honest.label')} heading={t('honest.heading')} />
-      <ScrollReveal className={WRAP}>
-        <div className="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12">
-          <div>
-            <p className="text-[17px] leading-[1.7] text-text-secondary mb-6">{t('honest.body1')}</p>
-            <p className="text-[17px] leading-[1.7] text-text-secondary">{t('honest.body2')}</p>
-          </div>
-          <Callout title={t('honest.calloutTitle')} tone="amber">
-            <ul className="space-y-3">
-              {(t.raw('honest.claims') as string[]).map((c) => (
-                <li key={c} className="flex gap-2">
-                  <span className="text-amber-400">·</span>
-                  <span>{c}</span>
-                </li>
-              ))}
-            </ul>
-          </Callout>
-        </div>
-      </ScrollReveal>
-      <Gap />
-
-      {/* 07 — CAMPAIGN */}
+      {/* 06 — CAMPAIGN */}
       <SectionHeader label={t('xmas.label')} heading={t('xmas.heading')} body={t('xmas.body')} />
       <ScrollReveal className={`${WRAP} mb-6`}>
         <StepList steps={t.raw('xmas.steps') as Step[]} />
@@ -914,7 +913,7 @@ export default function DinerAppClient() {
       </ScrollReveal>
       <Gap />
 
-      {/* 08 — SYSTEM REUSE */}
+      {/* 07 — SYSTEM REUSE */}
       <SectionHeader label={t('reuse.label')} heading={t('reuse.heading')} body={t('reuse.body')} />
       <ScrollReveal className={`${WRAP} mb-6`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -939,12 +938,12 @@ export default function DinerAppClient() {
       </ScrollReveal>
       <Gap />
 
-      {/* 09 — BEFORE / AFTER · campaign */}
+      {/* 08 — BEFORE / AFTER · campaign */}
       <SectionHeader label={t('xmasCraft.label')} heading={t('xmasCraft.heading')} />
       {xmasCases.map((c, i) => renderCase(c, i))}
       <div className="mb-[calc(var(--cs-section-gap)-64px)]" />
 
-      {/* 10 — CAMPAIGN IMPACT */}
+      {/* 09 — CAMPAIGN IMPACT */}
       <SectionHeader label={t('impact.label')} heading={t('impact.heading')} body={t('impact.body')} />
       <ScrollReveal className={`${WRAP} mb-6`}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -996,7 +995,7 @@ export default function DinerAppClient() {
       </ScrollReveal>
       <Gap />
 
-      {/* 11 — GROWTH & DELIVERY */}
+      {/* 10 — GROWTH & DELIVERY */}
       <SectionHeader label={t('growth.label')} heading={t('growth.heading')} />
       <ScrollReveal className={`${WRAP} mb-6`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1025,7 +1024,7 @@ export default function DinerAppClient() {
       </ScrollReveal>
       <Gap />
 
-      {/* 12 — REFLECTION */}
+      {/* 11 — REFLECTION */}
       <SectionHeader label={t('reflection.label')} heading={t('reflection.heading')} />
       <ScrollReveal className={WRAP}>
         <div className="grid grid-cols-1 md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12">
