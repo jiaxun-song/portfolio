@@ -904,7 +904,7 @@ export default function DinerAppClient() {
       <ScrollReveal className={`${WRAP} mb-6`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {(t.raw('xmas.images') as ShotImg[]).map((img, i) => (
-            <PhoneShot key={img.id} src={['xmas-card', 'xmas-map'][i]} id={img.id} title={img.title} sub={img.sub} />
+            <PhoneShot key={img.id} src={['xmas-card', 'xmas-map-222', 'xmas-ranking', 'xmas-prizes'][i]} id={img.id} title={img.title} sub={img.sub} />
           ))}
         </div>
       </ScrollReveal>
@@ -918,10 +918,10 @@ export default function DinerAppClient() {
       <ScrollReveal className={`${WRAP} mb-6`}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <BAColumn kind="before" tag={t('reuse.beforeTag')} body={t('reuse.beforeBody')}>
-            <PhoneShot src="reuse-before" id="圖 06A · Before" title={t('reuse.beforeImg')} />
+            <PhoneShot src="reuse-before" id="圖 08A · Before" title={t('reuse.beforeImg')} />
           </BAColumn>
           <BAColumn kind="after" tag={t('reuse.afterTag')} body={t('reuse.afterBody')}>
-            <PhoneShot src="reuse-after" id="圖 06B · After" title={t('reuse.afterImg')} />
+            <PhoneShot src="reuse-after" id="圖 08B · After" title={t('reuse.afterImg')} />
           </BAColumn>
         </div>
       </ScrollReveal>
@@ -982,7 +982,7 @@ export default function DinerAppClient() {
           </div>
         </div>
       </ScrollReveal>
-      <ScrollReveal className={`${WRAP} mb-6`}>
+      <ScrollReveal className={WRAP}>
         <DataTable
           title={t('impact.tableTitle')}
           cols={t.raw('impact.cols') as string[]}
@@ -990,14 +990,11 @@ export default function DinerAppClient() {
           note={t('impact.tableNote')}
         />
       </ScrollReveal>
-      <ScrollReveal className={WRAP}>
-        <Callout title={t('impact.signalTitle')} tone="amber">{t('impact.signalBody')}</Callout>
-      </ScrollReveal>
       <Gap />
 
       {/* 10 — GROWTH & DELIVERY */}
       <SectionHeader label={t('growth.label')} heading={t('growth.heading')} />
-      <ScrollReveal className={`${WRAP} mb-6`}>
+      <ScrollReveal className={WRAP}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {(t.raw('growth.cards') as Card[]).map((c) => (
             <div key={c.title} className="glass-medium rounded-2xl p-6 md:p-8">
@@ -1006,20 +1003,6 @@ export default function DinerAppClient() {
               <p className="text-[15px] leading-[1.7] text-text-secondary">{c.body}</p>
             </div>
           ))}
-        </div>
-      </ScrollReveal>
-      <ScrollReveal className={WRAP}>
-        <div className="glass-medium rounded-2xl p-6 md:p-8 border-l-[3px] border-l-accent">
-          <p className="font-[var(--font-mono)] text-[11px] text-accent uppercase tracking-[2px] mb-3">{t('growth.teamLabel')}</p>
-          <h3 className="font-[var(--font-display)] text-lg md:text-xl font-semibold text-text-primary mb-2">{t('growth.teamTitle')}</h3>
-          <p className="text-[15px] leading-[1.7] text-text-secondary mb-5">{t('growth.teamBody')}</p>
-          <div className="flex flex-wrap gap-3">
-            {['Claude Code', 'Codex'].map((tool) => (
-              <span key={tool} className="rounded-lg border border-border px-3.5 py-1.5 font-[var(--font-mono)] text-[13px] text-text-primary">
-                {tool}
-              </span>
-            ))}
-          </div>
         </div>
       </ScrollReveal>
       <Gap />

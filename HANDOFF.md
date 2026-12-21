@@ -32,7 +32,7 @@ Hero 的互動、降級與效能策略詳見 [Hero README](src/components/hero/R
 | 作品列表隱藏 | `cex-web`、`web3vid`、`dating-pwa`、`ecommerce-mlm` |
 | AI Building 卡片鎖定 | `inspiration-library`，連到 Goodstuff；`GOODSTUFF_UNLOCK` 維持無限期鎖定 |
 
-`diner-app`（美食抵家）的內頁圖片已補上（模擬器執行 App 的畫面＋示範資料，Before 以當時版本程式重現），影片使用 YouTube `TyDoowibU_E`，下方附活動網址；「為什麼選擇金幣？」下方為直式扭蛋錄影 `TaUhyfZtFpA` 與兩張使用者提供的實機截圖（`gacha-prizes`、`gacha-coupons`）；03 章以 `JourneyDiagram`（用戶四步循環）與 `ExchangeDiagram`（三方價值交換）兩張說明圖呈現；原 04 章「金幣體驗 Before／After」已移除，文案與圖備份在 `../Case Study 迭代/2026-12-21-Diner-App-移除章節-金幣體驗BeforeAfter/`；原 06 章「HONEST READ」亦已移除並重編章號（現為 01–11），備份在 `../Case Study 迭代/2026-12-21-Diner-App-移除章節-HonestRead/`。英文內文沿用中文回退（只有作品卡片標題與描述有英文）。
+`diner-app`（美食抵家）的內頁圖片已補上（模擬器執行 App 的畫面＋示範資料，Before 以當時版本程式重現），影片使用 YouTube `TyDoowibU_E`，下方附活動網址；「為什麼選擇金幣？」下方為直式扭蛋錄影 `TaUhyfZtFpA` 與兩張使用者提供的實機截圖（`gacha-prizes`、`gacha-coupons`）；06 章另有排行榜截圖（`xmas-ranking`、`xmas-prizes`，前者的用戶暱稱與頭像已換成示範資料）；03 章以 `JourneyDiagram`（用戶四步循環）與 `ExchangeDiagram`（三方價值交換）兩張說明圖呈現；原 04 章「金幣體驗 Before／After」已移除，文案與圖備份在 `../Case Study 迭代/2026-12-21-Diner-App-移除章節-金幣體驗BeforeAfter/`；原 06 章「HONEST READ」亦已移除並重編章號（現為 01–11），備份在 `../Case Study 迭代/2026-12-21-Diner-App-移除章節-HonestRead/`。英文內文沿用中文回退（只有作品卡片標題與描述有英文）。
 
 2026-12-21：「美食抵家」作品列表封面改用 `public/images/projects/diner-app-cover-v6.png`，以原 GameFi 雙手機岩石構圖搭配使用者提供的 Explore／Card 截圖，並依使用者要求調整為接近純黑的炭黑漸層背景，減少環境褐色感，螢幕較 v5 稍微提亮、保留介面原色系。透過內建 image_gen 編輯；AI 編輯不保證逐像素保真。原封面與 v2–v5 保留。已確認 `/zh-TW/work` 和 v6 圖片 HTTP 200，頁面 HTML 引用新圖片；尚未完成瀏覽器視覺驗收。編輯提示詞保存在 `public/images/projects/diner-app/cover-edit-prompt.txt` 、`cover-warm-edit-prompt.txt` 、`cover-dark-edit-prompt.txt` 、`cover-soft-screen-prompt.txt` 與 `cover-black-edit-prompt.txt`。
 
