@@ -73,6 +73,25 @@ function PhoneShot({ src, id, title, sub }: { src: string; id: string; title: st
   );
 }
 
+/** 完整手機畫面（不裁切），用於並排展示。 */
+function ScreenFigure({ src, caption }: { src: string; caption: string }) {
+  return (
+    <figure className="mx-auto w-full max-w-[320px]">
+      <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary" style={{ aspectRatio: '392/854' }}>
+        <Image
+          src={`${IMG}/${src}.webp`}
+          alt={caption}
+          width={900}
+          height={1957}
+          className="h-full w-full object-cover object-top"
+          sizes="(min-width: 768px) 320px, 62vw"
+        />
+      </div>
+      <figcaption className="mt-3 text-balance text-center text-[14px] text-text-muted">{caption}</figcaption>
+    </figure>
+  );
+}
+
 function ShotCaption({ id, title, sub }: { id: string; title: string; sub?: string }) {
   return (
     <figcaption className="mt-3 text-center text-[13px] leading-[1.7] text-text-muted">
@@ -732,19 +751,7 @@ export default function DinerAppClient() {
           </div>
           {(t.raw('choice.shots') as string[]).map((caption, i) => (
             <ScrollReveal key={caption} delay={0.1 * (i + 1)}>
-              <figure className="mx-auto w-full max-w-[320px]">
-                <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary" style={{ aspectRatio: '392/854' }}>
-                  <Image
-                    src={`${IMG}/${['gacha-prizes', 'gacha-coupons'][i]}.webp`}
-                    alt={caption}
-                    width={900}
-                    height={1957}
-                    className="h-full w-full object-cover object-top"
-                    sizes="(min-width: 768px) 320px, 45vw"
-                  />
-                </div>
-                <figcaption className="mt-3 text-balance text-center text-[14px] text-text-muted">{caption}</figcaption>
-              </figure>
+              <ScreenFigure src={['gacha-prizes', 'gacha-coupons'][i]} caption={caption} />
             </ScrollReveal>
           ))}
         </div>
@@ -778,6 +785,16 @@ export default function DinerAppClient() {
           links={t.raw('loop.journey.links') as string[]}
           back={t('loop.journey.back')}
         />
+      </ScrollReveal>
+      <ScrollReveal className={`${WRAP} my-14`}>
+        {/* 窄螢幕維持三個並排，改為左右滑動 */}
+        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 md:mx-auto md:grid md:max-w-[1040px] md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0">
+          {(t.raw('loop.shots') as string[]).map((caption, i) => (
+            <div key={caption} className="w-[62vw] shrink-0 snap-center md:w-auto">
+              <ScreenFigure src={['ugc-feed', 'ugc-reviews', 'ugc-store'][i]} caption={caption} />
+            </div>
+          ))}
+        </div>
       </ScrollReveal>
       <ScrollReveal className={WRAP}>
         <ExchangeDiagram
