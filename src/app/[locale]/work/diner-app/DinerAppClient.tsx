@@ -1057,15 +1057,18 @@ export default function DinerAppClient() {
           </div>
         </div>
       </ScrollReveal>
-      <ScrollReveal className={`${WRAP} py-20 text-center md:py-28`}>
-        <p className="mb-5 text-[15px] text-text-muted">{t('reflection.lessonLead')}</p>
-        <p className="font-[var(--font-display)] text-[30px] font-semibold leading-[1.35] md:text-[52px]">
-          {(t.raw('reflection.lesson') as string[]).map((line, i) => (
-            <span key={line} className={`block ${i === 0 ? 'text-text-muted' : 'text-accent'}`}>
-              {line}
-            </span>
-          ))}
-        </p>
+      <ScrollReveal className={`${WRAP} py-12 md:py-16`}>
+        <div className="flex items-stretch gap-5 md:gap-6">
+          <div className="w-[3px] flex-shrink-0 rounded-full bg-accent/60" />
+          <div>
+            <p className="mb-2 text-[14px] text-text-muted">{t('reflection.lessonLead')}</p>
+            <p className="font-[var(--font-display)] text-xl font-semibold leading-snug text-text-primary md:text-[26px]">
+              {(t.raw('reflection.lesson') as string[]).map((line) => (
+                <span key={line} className="inline-block">{line}</span>
+              ))}
+            </p>
+          </div>
+        </div>
       </ScrollReveal>
       <ScrollReveal className={WRAP}>
         <h3 className="mb-6 font-[var(--font-display)] text-xl font-semibold text-text-primary md:text-2xl">{t('reflection.nextTitle')}</h3>
