@@ -43,7 +43,7 @@ function SectionHeader({ label, heading, body }: { label: string; heading: strin
       <h2 className="font-[var(--font-display)] text-2xl md:text-[32px] font-semibold text-text-primary mb-8 leading-snug">
         {heading}
       </h2>
-      {body && <p className="text-[17px] md:text-[18px] leading-[1.7] text-text-secondary max-w-[860px]">{body}</p>}
+      {body && <p className="text-[17px] md:text-[18px] leading-[1.7] text-text-secondary max-w-[860px] whitespace-pre-line">{body}</p>}
     </ScrollReveal>
   );
 }
@@ -790,7 +790,7 @@ export default function DinerAppClient() {
         <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 md:mx-auto md:grid md:max-w-[1040px] md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0 md:pb-0">
           {(t.raw('loop.shots') as string[]).map((caption, i) => (
             <div key={caption} className="w-[62vw] shrink-0 snap-center md:w-auto">
-              <ScreenFigure src={['ugc-feed', 'ugc-reviews', 'ugc-store'][i]} caption={caption} />
+              <ScreenFigure src={['ugc-feed', 'ugc-store', 'ugc-reviews'][i]} caption={caption} />
             </div>
           ))}
         </div>
